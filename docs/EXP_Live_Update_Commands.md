@@ -44,6 +44,14 @@ if ! git diff --quiet HEAD --; then
 fi
 
 test -z "$(git status --porcelain)"
+
+# The review block above sets umask 077 for its private artifacts. Reset it before the
+# pull and the composer run: files created under 077 land as mode 600 root:root, PHP
+# cannot read them, and the route that autoloads a new class dies with
+# `include(...): Failed to open stream: Permission denied` (production, 8 Dec 2026,
+# CallRecordingController.php).
+umask 022
+
 php artisan down --retry=60
 systemctl stop exp-scheduler.timer
 systemctl stop exp-scheduler.service
@@ -70,8 +78,18 @@ php artisan migrate --force --no-interaction
 php artisan migrate:status --no-interaction
 php artisan optimize:clear
 php artisan optimize
+
+# Normalise the whole checkout, not just the writable directories: any tracked file PHP
+# cannot read breaks the route that autoloads it.
+find . -path ./.git -prune -o -type d -print0 | xargs -0 -r chmod 755
+git ls-files -z | xargs -0 -r -n 200 chmod 644
+git ls-files -s | awk '$1=="100755"{print $4}' | xargs -r chmod 755
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
+chown root:www-data .env
+chmod 640 .env
+# Must print nothing:
+find app config routes resources tests database -type f ! -perm -004
 
 apache2ctl configtest
 systemctl reload apache2
@@ -166,8 +184,13 @@ php artisan migrate --force --no-interaction
 php artisan migrate:status --no-interaction
 php artisan optimize:clear
 php artisan optimize
+find . -path ./.git -prune -o -type d -print0 | xargs -0 -r chmod 755
+git ls-files -z | xargs -0 -r -n 200 chmod 644
+git ls-files -s | awk '$1=="100755"{print $4}' | xargs -r chmod 755
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
+chown root:www-data .env
+chmod 640 .env
 ```
 
 Confirm every command succeeded and no migrations remain pending. Keep the application in maintenance mode if any step fails.

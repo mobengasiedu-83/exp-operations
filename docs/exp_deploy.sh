@@ -36,6 +36,12 @@ APACHE_SERVICE="${APACHE_SERVICE:-apache2}"
 
 cd "$APP_DIR" || { echo "cannot cd $APP_DIR"; exit 1; }
 
+# Every step below runs as root. Under a restrictive inherited umask the files created by
+# git pull / composer install / the artisan generators land as mode 600 root:root, PHP
+# cannot read them, and the route that autoloads a new class fails with
+# `include(...): Failed to open stream: Permission denied`.
+umask 022
+
 section() { printf '\n===== %s =====\n' "$1"; }
 
 # Values printed by tinker into a variable are never echoed, so credentials stay
@@ -122,9 +128,19 @@ php artisan optimize 2>&1 | tail -8
 printf 'optimize_exit=%s\n' "$?"
 
 section "8. permissions and opcache"
+# Normalise the checkout itself, not only the writable directories: any tracked file PHP
+# cannot read breaks the route that autoloads it.
+find . -path ./.git -prune -o -type d -print0 | xargs -0 -r chmod 755
+git ls-files -z | xargs -0 -r -n 200 chmod 644
+git ls-files -s | awk '$1=="100755"{print $4}' | xargs -r chmod 755
 if id www-data >/dev/null 2>&1; then
     chown -R www-data:www-data storage bootstrap/cache
     chmod -R ug+rwX storage bootstrap/cache
+    if [[ -f .env ]]; then
+        chown root:www-data .env && chmod 640 .env
+    fi
+    printf 'php_unreadable_files=%s\n' \
+        "$(find app config routes resources tests database -type f ! -perm -004 | wc -l)"
 fi
 if systemctl is-active --quiet "$APACHE_SERVICE"; then
     systemctl reload "$APACHE_SERVICE" && printf 'apache_reload=ok\n' || printf 'apache_reload=FAILED\n'

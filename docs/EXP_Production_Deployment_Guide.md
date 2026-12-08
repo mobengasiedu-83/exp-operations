@@ -115,6 +115,7 @@ Stop if the dump failed, is empty, or contains no expected application tables. K
 ## 4. Enter maintenance mode and pull main
 
 ```bash
+umask 022      # section 3 sets 077 for the private backup; a 077 pull leaves 600 root:root files PHP cannot read
 php artisan down --retry=60
 git pull --ff-only origin main
 git log -1 --oneline
@@ -122,6 +123,8 @@ php artisan config:clear
 ```
 
 Maintenance mode applies to EXP, not the other applications hosted on this server. Keep the application in maintenance mode until all required deployment steps succeed.
+
+Reset the umask before pulling and before `composer install`. The backup step narrows it to `077`; anything created under that mask becomes `600 root:root`, which PHP cannot read, and the release then fails at runtime with `include(...): Failed to open stream: Permission denied` on the route that autoloads a newly added class (production, 8 Dec 2026: `CallRecordingController.php`, symptom "Recording unavailable" in the calls list). The permission step in section 9 repairs an existing checkout.
 
 If the release needs new environment values, edit the existing production `.env` now:
 
@@ -198,18 +201,25 @@ php artisan db:seed --class=GuideAccessSeeder --force --no-interaction
 
 This also synchronises the Viewer role’s guide/read permissions; it is not a content-only action. Choose seeders by their actual effects, not just their names.
 
-## 9. Rebuild caches and restore writable-directory ownership
+## 9. Rebuild caches and restore file ownership
 
 ```bash
 php artisan optimize:clear
 php artisan optimize
+find . -path ./.git -prune -o -type d -print0 | xargs -0 -r chmod 755
+git ls-files -z | xargs -0 -r -n 200 chmod 644
+git ls-files -s | awk '$1=="100755"{print $4}' | xargs -r chmod 755
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
+chown root:www-data .env
+chmod 640 .env
+# Must print nothing; a listed file is unreadable by PHP and will 500 its route:
+find app config routes resources tests database -type f ! -perm -004
 ```
 
 `optimize:clear` also clears the application’s default cache. Use it deliberately during the maintenance window, then rebuild caches. Check that `optimize` exits successfully.
 
-Only the writable directories above need this ownership adjustment. Do not make the entire checkout world-writable or apply `chmod -R 777`.
+The mode normalisation is required, not cosmetic: `git pull` and `composer install` run as root and, under a restrictive umask, create `600 root:root` files. PHP then cannot read a newly added class and the route that needs it returns 500 while the rest of the application looks healthy. Keep `.env` at `640 root:www-data` and never make the checkout world-writable or apply `chmod -R 777`.
 
 ## 10. Refresh EXP processes and the web server
 
