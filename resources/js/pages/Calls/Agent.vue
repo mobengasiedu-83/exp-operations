@@ -2,6 +2,7 @@
 import { computed, reactive } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowRight, Clock, Headphones, List, PhoneIncoming, Route } from '@lucide/vue';
+import CallRecordingPlayer from '@/components/exp/CallRecordingPlayer.vue';
 import PageHero from '@/components/exp/PageHero.vue';
 import StatTile from '@/components/exp/StatTile.vue';
 import JourneyTrack from '@/components/exp/JourneyTrack.vue';
@@ -338,6 +339,7 @@ function toggle(id: number): void {
                                         <p class="text-xs text-muted-foreground">
                                             Agent {{ row.agent ?? 'not attributed' }}
                                         </p>
+                                        <CallRecordingPlayer :interaction-id="row.id" />
                                     </td>
                                     <td class="px-4 py-3 align-top">
                                         <span

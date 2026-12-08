@@ -14,6 +14,7 @@ import {
     TriangleAlert,
 } from '@lucide/vue';
 import AdminTable from '@/components/AdminTable.vue';
+import CallRecordingPlayer from '@/components/exp/CallRecordingPlayer.vue';
 import PageHero from '@/components/exp/PageHero.vue';
 import StatTile from '@/components/exp/StatTile.vue';
 import { Button } from '@/components/ui/button';
@@ -426,6 +427,7 @@ function runReconciliation() {
                 accent="emerald"
             >
                 <template #actions>
+                    <CallRecordingPlayer :interaction-id="interaction.id" />
                     <Link
                         :href="index({ query: filters })"
                         class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-emerald-900 shadow-sm transition hover:bg-emerald-50"

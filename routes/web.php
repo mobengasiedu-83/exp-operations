@@ -19,6 +19,7 @@ use App\Http\Controllers\AgentWorkspaceController;
 use App\Http\Controllers\CallbackController;
 use App\Http\Controllers\CallControlController;
 use App\Http\Controllers\CallJourneyController;
+use App\Http\Controllers\CallRecordingController;
 use App\Http\Controllers\CallTimeController;
 use App\Http\Controllers\CorrelationExceptionController;
 use App\Http\Controllers\DashboardController;
@@ -143,6 +144,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('live-operations/calls', [CallJourneyController::class, 'index'])->name('calls.index');
     Route::get('live-operations/calls/export', [CallJourneyController::class, 'export'])->name('calls.export');
     Route::get('live-operations/calls/{interaction}', [CallJourneyController::class, 'show'])->name('calls.show');
+    Route::get('live-operations/calls/{interaction}/recording', CallRecordingController::class)->name('calls.recording');
     Route::post('live-operations/calls/{interaction}/reconciliation', [CallJourneyController::class, 'reconcile'])->name('calls.reconcile');
     Route::get('diagnostics/correlation-exceptions', [CorrelationExceptionController::class, 'index'])->name('correlation-exceptions.index');
 

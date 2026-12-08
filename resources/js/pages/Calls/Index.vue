@@ -25,6 +25,7 @@ import AdminTable from "@/components/AdminTable.vue";
 import CallFlowArtwork from "@/components/exp/CallFlowArtwork.vue";
 import PageHero from "@/components/exp/PageHero.vue";
 import StatTile from "@/components/exp/StatTile.vue";
+import CallRecordingPlayer from "@/components/exp/CallRecordingPlayer.vue";
 import { agent as agentPage, did as didPage, exportMethod, index, show } from "@/routes/calls";
 
 type Option = { id: number; name: string };
@@ -682,6 +683,7 @@ function dentistSecondary(row: Record<string, unknown>) {
                         <p class="truncate text-xs text-muted-foreground">
                             {{ row.caller_name ?? "No caller name stored" }}
                         </p>
+                        <CallRecordingPlayer v-if="typeof row.id === 'number'" :interaction-id="row.id" />
                     </div>
                 </div>
             </template>

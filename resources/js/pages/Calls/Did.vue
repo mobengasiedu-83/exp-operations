@@ -2,6 +2,7 @@
 import { computed, reactive } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronDown, Headphones, PhoneIncoming, Route, Sparkles } from '@lucide/vue';
+import CallRecordingPlayer from '@/components/exp/CallRecordingPlayer.vue';
 import PageHero from '@/components/exp/PageHero.vue';
 import StatTile from '@/components/exp/StatTile.vue';
 import JourneyTrack from '@/components/exp/JourneyTrack.vue';
@@ -326,6 +327,7 @@ function toggle(id: number): void {
                                         {{ clock(row.started_at) }} · {{ duration(row.duration_seconds) }}
                                         <template v-if="row.agent"> · Agent {{ row.agent }}</template>
                                     </p>
+                                    <CallRecordingPlayer :interaction-id="row.id" />
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span

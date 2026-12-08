@@ -195,7 +195,7 @@ const kpis = computed(() => [
                     <p
                         class="mt-6 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-slate-800/60"
                     >
-                        Phone numbers are masked and no recordings are available.
+                        Phone numbers are masked.
                         Missing hangups keep a journey active until
                         reconciliation.
                     </p>

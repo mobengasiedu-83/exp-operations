@@ -553,7 +553,7 @@ function acknowledge(id: number) {
                 >
                     <h2 class="font-semibold">Data contract</h2>
                     <ul class="list-disc space-y-1 pl-5 text-xs text-slate-500">
-                        <li>Phone numbers are masked; no recordings or audio are available.</li>
+                        <li>Phone numbers are masked.</li>
                         <li>Network answer does not confirm a human dentist accepted the call.</li>
                         <li>Missing hangups appear as active journeys; timing basis is shown per call.</li>
                         <li>Alerts are evaluated every minute and on dashboard refresh.</li>
